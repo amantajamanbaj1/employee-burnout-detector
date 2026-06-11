@@ -1,0 +1,275 @@
+Иә, енді нақты айтам: осы кодтың бәрін өшіріп, орнына мына толық дайын версияны қой. Dashboard stats ішінде болады.
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Burnout Detector</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .header {
+            background: #111827;
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 24px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+        .header p {
+            color: #d1d5db;
+            margin-top: 10px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .stat-number {
+            font-size: 34px;
+            font-weight: bold;
+        }
+        .stat-label {
+            color: #6b7280;
+            margin-top: 6px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        label {
+            display: block;
+            margin: 10px 0 20px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .score-box {
+            text-align: center;
+            padding: 30px;
+            border-radius: 16px;
+            background: #f9fafb;
+            margin-top: 15px;
+        }
+        .score {
+            font-size: 56px;
+            font-weight: bold;
+        }
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .low {
+            color: #16a34a;
+        }
+        .medium {
+            color: #ca8a04;
+        }
+        .high {
+            color: #dc2626;
+        }
+        .table {
+            margin-top: 24px;
+            background: white;
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            color: #6b7280;
+        }
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .badge-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge-medium {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+        .badge-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Employee Burnout Detector</h1>
+        <p>AI-style HR analytics tool that detects employee burnout risk based on workload, tasks, meetings and rest days.</p>
+    </div>
+    <div class="stats">
+        <div class="stat-card">
+            <div id="total" class="stat-number">0</div>
+            <div class="stat-label">Total Employees</div>
+        </div>
+        <div class="stat-card">
+            <div id="high" class="stat-number high">0</div>
+            <div class="stat-label">High Risk</div>
+        </div>
+        <div class="stat-card">
+            <div id="medium" class="stat-number medium">0</div>
+            <div class="stat-label">Medium Risk</div>
+        </div>
+        <div class="stat-card">
+            <div id="low" class="stat-number low">0</div>
+            <div class="stat-label">Low Risk</div>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="card">
+            <h2>Add Employee Workload</h2>
+            <input id="name" placeholder="Employee Name">
+            <input id="hours" placeholder="Work Hours">
+            <input id="tasks" placeholder="Tasks">
+            <input id="meetings" placeholder="Meetings">
+            <label>
+                <input type="checkbox" id="rest" style="width:auto;">
+                No Rest Day
+            </label>
+            <button onclick="calculate()">Calculate Burnout Risk</button>
+        </div>
+        <div class="card">
+            <h2>Risk Result</h2>
+            <div class="score-box">
+                <div id="score" class="score">--</div>
+                <div id="status" class="status">Waiting for data</div>
+            </div>
+        </div>
+    </div>
+    <div class="table">
+        <h2>Employee Risk History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Score</th>
+                    <th>Risk Status</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTable">
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+async function calculate() {
+    const response = await fetch('http://127.0.0.1:9000/employees', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body:JSON.stringify({
+            name:document.getElementById('name').value,
+            work_hours:Number(document.getElementById('hours').value),
+            tasks:Number(document.getElementById('tasks').value),
+            meetings:Number(document.getElementById('meetings').value),
+            no_rest_day:document.getElementById('rest').checked
+        })
+    });
+    const data = await response.json();
+    document.getElementById('score').innerText = data.burnout_score;
+    document.getElementById('status').innerText = data.risk_status;
+    const statusEl = document.getElementById('status');
+    statusEl.className = 'status';
+    if (data.risk_status === 'Low Risk') {
+        statusEl.classList.add('low');
+    } else if (data.risk_status === 'Medium Risk') {
+        statusEl.classList.add('medium');
+    } else {
+        statusEl.classList.add('high');
+    }
+    addToTable(data);
+    loadDashboard();
+}
+function addToTable(data) {
+    const table = document.getElementById('employeeTable');
+    let badgeClass = 'badge-low';
+    if (data.risk_status === 'Medium Risk') {
+        badgeClass = 'badge-medium';
+    }
+    if (data.risk_status === 'High Risk') {
+        badgeClass = 'badge-high';
+    }
+    const row = `
+        <tr>
+            <td>${data.name}</td>
+            <td>${data.burnout_score}</td>
+            <td><span class="badge ${badgeClass}">${data.risk_status}</span></td>
+        </tr>
+    `;
+    table.innerHTML += row;
+}
+async function loadDashboard() {
+    const response = await fetch('http://127.0.0.1:9000/dashboard');
+    const data = await response.json();
+    document.getElementById('total').innerText = data.total_employees;
+    document.getElementById('high').innerText = data.high_risk;
+    document.getElementById('medium').innerText = data.medium_risk;
+    document.getElementById('low').innerText = data.low_risk;
+}
+loadDashboard();
+</script>
+</body>
+</html>
+
+Сақта → браузер refresh → тағы бір employee қосып көр.
